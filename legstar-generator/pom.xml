@@ -29,6 +29,11 @@
 
 		<dependency>
 			<groupId>com.legsem.legstar</groupId>
+			<artifactId>legstar-converter</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.legsem.legstar</groupId>
 			<artifactId>legstar-base-test</artifactId>
 			<scope>test</scope>
 		</dependency>

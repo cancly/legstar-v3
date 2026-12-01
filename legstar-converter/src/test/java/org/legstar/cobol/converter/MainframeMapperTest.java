@@ -19,6 +19,85 @@ class MainframeMapperTest {
         public void setCount(Short value) { count = value; }
     }
 
+    @CobolGroup(cobolName="OVERLAY-RECORD")
+    public static class OverlayRecord implements Copybook {
+        @CobolOrder(0) private Overlay overlay;
+        @CobolOrder(1) @CobolString(cobolName="NEXT", charNum=1) private String next;
+        public Overlay getOverlay() { return overlay; }
+        public void setOverlay(Overlay value) { overlay = value; }
+        public String getNext() { return next; }
+        public void setNext(String value) { next = value; }
+    }
+
+    @CobolChoice(cobolName="BANK", maxBytesLen=5)
+    public static class Overlay {
+        @CobolOrder(0) @CobolZonedDecimal(cobolName="BANK", totalDigits=5) private java.math.BigDecimal number;
+        @CobolOrder(1) @CobolString(cobolName="BANK-X", charNum=5) private String text;
+        public java.math.BigDecimal getNumber() { return number; }
+        public void setNumber(java.math.BigDecimal value) { number = value; }
+        public String getText() { return text; }
+        public void setText(String value) { text = value; }
+    }
+
+    @CobolGroup(cobolName="COUNTED")
+    public static class Counted implements Copybook {
+        @CobolOrder(0) private CountChoice count;
+        @CobolOrder(1) @CobolArray(minOccurs=0, maxOccurs=3, dependingOn="COUNT")
+        @CobolString(cobolName="ITEM", charNum=1) private String[] items;
+        public CountChoice getCount() { return count; }
+        public void setCount(CountChoice value) { count = value; }
+        public String[] getItems() { return items; }
+        public void setItems(String[] value) { items = value; }
+    }
+
+    @CobolChoice(cobolName="COUNT", maxBytesLen=2)
+    public static class CountChoice {
+        @CobolOrder(0) @CobolBinaryNumber(cobolName="COUNT", totalDigits=4, odoObject=true)
+        private Short number;
+        @CobolOrder(1) @CobolString(cobolName="TEXT", charNum=2) private String text;
+        public Short getNumber() { return number; }
+        public void setNumber(Short value) { number = value; }
+        public String getText() { return text; }
+        public void setText(String value) { text = value; }
+    }
+
+    @Test void usesSelectedCounterToSizeFollowingArrayInBothDirections() throws Exception {
+        var record = new Counted();
+        record.setCount(new CountChoice());
+        record.getCount().setNumber((short) 2);
+        var mapper = new MainframeMapper(CobolBeanConverterConfig.ascii());
+        byte[] bytes = {0, 2, 32, 32};
+        assertArrayEquals(bytes, mapper.encode(record));
+        assertNull(record.getItems());
+        mapper.decodeInto(bytes, record);
+        assertEquals((short) 2, record.getCount().getNumber());
+        assertEquals(2, record.getItems().length);
+    }
+
+    @Test void decodesRedefinesWithoutConsumingFollowingField() throws Exception {
+        var mapper = new MainframeMapper();
+        var charset = java.nio.charset.Charset.forName("IBM037");
+        for (String slot : new String[]{"05387", "ABCDE", "     "}) {
+            byte[] bytes = (slot + "S").getBytes(charset);
+            var record = new OverlayRecord();
+            mapper.decodeInto(bytes, record);
+            assertEquals("S", record.getNext());
+            if (slot.equals("05387")) assertEquals(new java.math.BigDecimal("5387"), record.getOverlay().getNumber());
+            else assertNotNull(record.getOverlay().getText());
+            assertArrayEquals(bytes, mapper.encode(record));
+        }
+    }
+
+    @Test void rejectsAmbiguousAndTruncatedOverlay() {
+        var mapper = new MainframeMapper();
+        var record = new OverlayRecord();
+        record.setOverlay(new Overlay());
+        record.getOverlay().setNumber(java.math.BigDecimal.ONE);
+        record.getOverlay().setText("ABCDE");
+        assertThrows(IllegalArgumentException.class, () -> mapper.encode(record));
+        assertThrows(IllegalArgumentException.class, () -> mapper.decodeInto(new byte[4], record));
+    }
+
     @Test void encodesOrderedVariableArrayWithoutRecordHeader() throws Exception {
         var request = new Request();
         request.setCount((short) 2);

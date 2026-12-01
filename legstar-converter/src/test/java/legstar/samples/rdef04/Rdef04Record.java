@@ -6,7 +6,7 @@ import java.util.Arrays;
 import org.legstar.cobol.annotation.*;
 
 @CobolGroup(cobolName = "RDEF04-RECORD")
-public class Rdef04Record {
+public class Rdef04Record implements org.legstar.cobol.model.Copybook {
 
     private OuterRedefinesLongChoice outerRedefinesLongChoice;
 

@@ -291,7 +291,7 @@ public class CobolBeanSerializerTest extends CobolConverterTestBase {
 	}
 
 	@Test
-	public void testRdef03Alt1() {
+	public void testRdef03Alt1() throws Exception {
 		Rdef03Record bean = new Rdef03Record();
 		bean.setComSelect((short) 0);
 		Rdef03Record.ComDetail1Choice choice = new Rdef03Record.ComDetail1Choice();
@@ -300,10 +300,11 @@ public class CobolBeanSerializerTest extends CobolConverterTestBase {
 		choice.setComDetail1(alt1);
 		bean.setComDetail1Choice(choice);
 		assertEquals("0000c8818496839240404040", serialize(bean));
+		assertEquals("0000c8818496839240404040", java.util.HexFormat.of().formatHex(new MainframeMapper().encode(bean)));
 	}
 
 	@Test
-	public void testRdef03Alt2() {
+	public void testRdef03Alt2() throws Exception {
 		Rdef03Record bean = new Rdef03Record();
 		bean.setComSelect((short) 1);
 		Rdef03Record.ComDetail1Choice choice = new Rdef03Record.ComDetail1Choice();
@@ -312,10 +313,11 @@ public class CobolBeanSerializerTest extends CobolConverterTestBase {
 		choice.setComDetail2(alt2);
 		bean.setComDetail1Choice(choice);
 		assertEquals("00010023538f", serialize(bean));
+		assertEquals("00010023538f", java.util.HexFormat.of().formatHex(new MainframeMapper().encode(bean)));
 	}
 
 	@Test
-	public void testRdef03Alt3() {
+	public void testRdef03Alt3() throws Exception {
 		Rdef03Record bean = new Rdef03Record();
 		bean.setComSelect((short) 2);
 		Rdef03Record.ComDetail1Choice choice = new Rdef03Record.ComDetail1Choice();
@@ -324,20 +326,22 @@ public class CobolBeanSerializerTest extends CobolConverterTestBase {
 		choice.setComDetail3(alt3);
 		bean.setComDetail1Choice(choice);
 		assertEquals("0002f1f2f3f4f5", serialize(bean));
+		assertEquals("0002f1f2f3f4f5", java.util.HexFormat.of().formatHex(new MainframeMapper().encode(bean)));
 	}
 
 	@Test
-	public void testRdef04Alt1() {
+	public void testRdef04Alt1() throws Exception {
 		Rdef04Record bean = new Rdef04Record();
 		Rdef04Record.OuterRedefinesLongChoice choice = new Rdef04Record.OuterRedefinesLongChoice();
 		choice.setOuterRedefinesLong("Long");
 		bean.setOuterRedefinesLongChoice(choice);
 		bean.setFooter("L");
 		assertEquals("d3969587404040404040d3", serialize(bean));
+		assertEquals("d3969587404040404040d3", java.util.HexFormat.of().formatHex(new MainframeMapper().encode(bean)));
 	}
 
 	@Test
-	public void testRdef04Alt2() {
+	public void testRdef04Alt2() throws Exception {
 		Rdef04Record bean = new Rdef04Record();
 		Rdef04Record.OuterRedefinesLongChoice choice = new Rdef04Record.OuterRedefinesLongChoice();
 		Rdef04Record.OuterRedefinesLongChoice.OuterRedefinesShort alt2 = new Rdef04Record.OuterRedefinesLongChoice.OuterRedefinesShort();
@@ -348,6 +352,7 @@ public class CobolBeanSerializerTest extends CobolConverterTestBase {
 		bean.setOuterRedefinesLongChoice(choice);
 		bean.setFooter("S");
 		assertEquals("c1c2c3c4c50000000000e2", serialize(bean));
+		assertEquals("c1c2c3c4c50000000000e2", java.util.HexFormat.of().formatHex(new MainframeMapper().encode(bean)));
 	}
 
 	@Test
@@ -358,27 +363,29 @@ public class CobolBeanSerializerTest extends CobolConverterTestBase {
 	}
 
 	@Test
-	public void testRdef06Alt1() {
+	public void testRdef06Alt1() throws Exception {
 		Rdef06Record bean = new Rdef06Record();
 		bean.setOptlStructInd(BigDecimal.ZERO);
 		Rdef06Record.OptlItemChoice choice = new Rdef06Record.OptlItemChoice();
 		choice.setOptlItem("Fluctuat nec mergitur");
 		bean.setOptlItemChoice(choice);
 		assertEquals("f0f0f0c693a483a3a481a340958583409485998789a3a4994040", serialize(bean));
+		assertEquals("f0f0f0c693a483a3a481a340958583409485998789a3a4994040", HexFormat.of().formatHex(new MainframeMapper().encode(bean)));
 	}
 
 	@Test
-	public void testRdef06Alt2Empty() {
+	public void testRdef06Alt2Empty() throws Exception {
 		Rdef06Record bean = new Rdef06Record();
 		bean.setOptlStructInd(BigDecimal.ZERO);
 		Rdef06Record.OptlItemChoice choice = new Rdef06Record.OptlItemChoice();
 		choice.setOptlStruct(new Rdef06Record.OptlItemChoice.OptlStruct[] { } );
 		bean.setOptlItemChoice(choice);
 		assertEquals("f0f0f0", serialize(bean));
+		assertEquals("f0f0f0", HexFormat.of().formatHex(new MainframeMapper().encode(bean)));
 	}
 
 	@Test
-	public void testRdef06Alt2NonEmpty() {
+	public void testRdef06Alt2NonEmpty() throws Exception {
 		Rdef06Record bean = new Rdef06Record();
 		bean.setOptlStructInd(BigDecimal.ONE);
 		Rdef06Record.OptlItemChoice choice = new Rdef06Record.OptlItemChoice();
@@ -388,17 +395,32 @@ public class CobolBeanSerializerTest extends CobolConverterTestBase {
 		choice.setOptlStruct(new Rdef06Record.OptlItemChoice.OptlStruct[] { struct } );
 		bean.setOptlItemChoice(choice);
 		assertEquals("f0f0f1c48593859584814085a24040404040404040c38199a381", serialize(bean));
+		assertEquals("f0f0f1c48593859584814085a24040404040404040c38199a381", HexFormat.of().formatHex(new MainframeMapper().encode(bean)));
 	}
 
 	@Test
-	public void testRdef07Empty() {
+	public void rejectsActiveArrayWithMismatchedCounter() {
+		var bean = new Rdef06Record();
+		bean.setOptlStructInd(BigDecimal.ONE);
+		var choice = new Rdef06Record.OptlItemChoice();
+		choice.setOptlStruct(new Rdef06Record.OptlItemChoice.OptlStruct[0]);
+		bean.setOptlItemChoice(choice);
+		var error = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+				() -> new MainframeMapper().encode(bean));
+		assertTrue(error.getMessage().contains("optlItemChoice.optlStruct"));
+		assertTrue(error.getMessage().contains("OPTL-STRUCT-IND"));
+	}
+
+	@Test
+	public void testRdef07Empty() throws Exception {
 		Rdef07Record bean = new Rdef07Record();
 		bean.setComCounter(BigDecimal.ZERO);
 		assertEquals("f0f0f0", serialize(bean));
+		assertEquals("f0f0f0", HexFormat.of().formatHex(new MainframeMapper().encode(bean)));
 	}
 
 	@Test
-	public void testRdef07OneAlt1() {
+	public void testRdef07OneAlt1() throws Exception {
 		Rdef07Record bean = new Rdef07Record();
 		bean.setComCounter(BigDecimal.ONE);
 		Rdef07Record.ComStruct struct1 = new Rdef07Record.ComStruct();
@@ -407,10 +429,11 @@ public class CobolBeanSerializerTest extends CobolConverterTestBase {
 		struct1.setComAlt1Choice(choice1);
 		bean.setComStruct(new Rdef07Record.ComStruct[] { struct1 });
 		assertEquals("f0f0f1111f", serialize(bean));
+		assertEquals("f0f0f1111f", HexFormat.of().formatHex(new MainframeMapper().encode(bean)));
 	}
 
 	@Test
-	public void testRdef07OneAlt1OneAlt2() {
+	public void testRdef07OneAlt1OneAlt2() throws Exception {
 		Rdef07Record bean = new Rdef07Record();
 		bean.setComCounter(new BigDecimal(2));
 		Rdef07Record.ComStruct struct1 = new Rdef07Record.ComStruct();
@@ -423,10 +446,11 @@ public class CobolBeanSerializerTest extends CobolConverterTestBase {
 		struct2.setComAlt1Choice(choice2);
 		bean.setComStruct(new Rdef07Record.ComStruct[] { struct1, struct2 });
 		assertEquals("f0f0f2111fc1c1", serialize(bean));
+		assertEquals("f0f0f2111fc1c1", HexFormat.of().formatHex(new MainframeMapper().encode(bean)));
 	}
 
 	@Test
-	public void testRdef07Full() {
+	public void testRdef07Full() throws Exception {
 		Rdef07Record bean = new Rdef07Record();
 		bean.setComCounter(new BigDecimal(5));
 		Rdef07Record.ComStruct struct1 = new Rdef07Record.ComStruct();
@@ -451,6 +475,7 @@ public class CobolBeanSerializerTest extends CobolConverterTestBase {
 		struct5.setComAlt1Choice(choice5);
 		bean.setComStruct(new Rdef07Record.ComStruct[] { struct1, struct2, struct3, struct4, struct5 });
 		assertEquals("f0f0f5111fc1c1333fc2c2555f", serialize(bean));
+		assertEquals("f0f0f5111fc1c1333fc2c2555f", HexFormat.of().formatHex(new MainframeMapper().encode(bean)));
 	}
 
 	@Test

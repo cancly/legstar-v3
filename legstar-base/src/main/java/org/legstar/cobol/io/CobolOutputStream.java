@@ -8,7 +8,7 @@ import java.io.OutputStream;
  * On Cobol output, we may have to insert Record Descriptor Words to comply with
  * the RECFM=V or RECFM=VB formats.
  * <p>
- * We also systematically use a BufferedOutputStream for efficiency.
+ * External streams are buffered; in-memory byte buffers can be written directly.
  */
 public class CobolOutputStream extends RecordOutputStream {
 
@@ -52,6 +52,12 @@ public class CobolOutputStream extends RecordOutputStream {
 	}
 
 	@Override
+	public void write(byte[] buffer, int offset, int length) throws IOException {
+		out.write(buffer, offset, length);
+		bytesWritten += length;
+	}
+
+	@Override
 	public void endRecord() throws IOException {
 		((RecordOutputStream) out).endRecord();
 	}
@@ -78,10 +84,10 @@ public class CobolOutputStream extends RecordOutputStream {
 	 * Wraps an output stream into a buffered output stream if needed.
 	 * 
 	 * @param os the underlying output stream
-	 * @return a BufferedOutputStream
+	 * @return the destination, buffered when needed
 	 */
-	private static BufferedOutputStream bufferedOutputStream(OutputStream os) {
-		return os instanceof BufferedOutputStream ? (BufferedOutputStream) os : new BufferedOutputStream(os);
+	private static OutputStream bufferedOutputStream(OutputStream os) {
+		return os instanceof java.io.ByteArrayOutputStream || os instanceof BufferedOutputStream ? os : new BufferedOutputStream(os);
 	}
 
 }

@@ -30,6 +30,8 @@ import org.legstar.cobol.io.CobolOutputStream;
  */
 public class CobolBeanSerializer {
 
+	private static final byte[] LOW_VALUES = new byte[1024];
+
 	/**
 	 * Converter for primitive types.
 	 */
@@ -220,23 +222,7 @@ public class CobolBeanSerializer {
 	 */
 	private void serializePrimitive(Annotation cobolItemType, Object value) {
 		try {
-			byte[] buffer = null;
-			if (cobolItemType instanceof CobolString) {
-				buffer = primitiveConverter.toAlphanum((CobolString) cobolItemType, value);
-			} else if (cobolItemType instanceof CobolBinaryNumber) {
-				buffer = primitiveConverter.toBinaryNumber((CobolBinaryNumber) cobolItemType, value);
-			} else if (cobolItemType instanceof CobolZonedDecimal) {
-				buffer = primitiveConverter.toZonedDecimal((CobolZonedDecimal) cobolItemType, value);
-			} else if (cobolItemType instanceof CobolPackedDecimal) {
-				buffer = primitiveConverter.toPackedDecimal((CobolPackedDecimal) cobolItemType, value);
-			} else if (cobolItemType instanceof CobolFloat) {
-				buffer = primitiveConverter.toComp_1((CobolFloat) cobolItemType, value);
-			} else if (cobolItemType instanceof CobolDouble) {
-				buffer = primitiveConverter.toComp_2((CobolDouble) cobolItemType, value);
-			} else {
-				throw new CobolBeanSerializerException(context, "Unsupported Cobol annotation " + cobolItemType);
-			}
-			write(buffer);
+			write(primitiveConverter.encodeElementary(cobolItemType, value));
 		} catch (NumberFormatException | CobolPrimitiveConverterException e) {
 			throw new CobolBeanSerializerException(context, e);
 		}
@@ -253,8 +239,11 @@ public class CobolBeanSerializer {
 	private void write(byte[] buffer) {
 		try {
 			if (context.getPendingLowValues() > 0) {
-				for (long l = 0; l < context.getPendingLowValues(); l++) {
-					context.cobolOutputStream().write(0);
+				long remaining = context.getPendingLowValues();
+				while (remaining > 0) {
+					int count = (int) Math.min(remaining, LOW_VALUES.length);
+					context.cobolOutputStream().write(LOW_VALUES, 0, count);
+					remaining -= count;
 				}
 				context.setPendingLowValues(0);
 			}

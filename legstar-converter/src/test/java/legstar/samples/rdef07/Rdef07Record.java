@@ -6,7 +6,7 @@ import java.util.Arrays;
 import org.legstar.cobol.annotation.*;
 
 @CobolGroup(cobolName = "RDEF07-RECORD")
-public class Rdef07Record {
+public class Rdef07Record implements org.legstar.cobol.model.Copybook {
 
     @CobolZonedDecimal(cobolName = "COM-COUNTER", totalDigits = 3, odoObject = true)
     private BigDecimal comCounter;

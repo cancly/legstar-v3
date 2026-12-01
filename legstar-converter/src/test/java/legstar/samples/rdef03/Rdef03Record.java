@@ -6,7 +6,7 @@ import java.util.Arrays;
 import org.legstar.cobol.annotation.*;
 
 @CobolGroup(cobolName = "RDEF03-RECORD")
-public class Rdef03Record {
+public class Rdef03Record implements org.legstar.cobol.model.Copybook {
 
     @CobolBinaryNumber(cobolName = "COM-SELECT", totalDigits = 4)
     private Short comSelect;

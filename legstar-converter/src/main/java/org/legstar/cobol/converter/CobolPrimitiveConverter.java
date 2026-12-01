@@ -259,4 +259,14 @@ public class CobolPrimitiveConverter {
 			throw new CobolPrimitiveConverterException("Unsupported input type " + value.getClass().getName());
 		}
 	}
+
+    byte[] encodeElementary(java.lang.annotation.Annotation item, Object value) {
+        if (item instanceof CobolString n) return toAlphanum(n, value);
+        if (item instanceof CobolBinaryNumber n) return toBinaryNumber(n, value);
+        if (item instanceof CobolPackedDecimal n) return toPackedDecimal(n, value);
+        if (item instanceof CobolZonedDecimal n) return toZonedDecimal(n, value);
+        if (item instanceof CobolFloat n) return toComp_1(n, value);
+        if (item instanceof CobolDouble n) return toComp_2(n, value);
+        throw new IllegalArgumentException("Unsupported COBOL type " + item);
+    }
 }

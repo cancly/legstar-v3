@@ -20,6 +20,11 @@ public class RecfmFBOutputStream extends RecordOutputStream {
 	}
 
 	@Override
+	public void write(byte[] buffer, int offset, int length) throws IOException {
+		out.write(buffer, offset, length);
+	}
+
+	@Override
 	public void endRecord() throws IOException {
 		// No particular processing needed
 	}

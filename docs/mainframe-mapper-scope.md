@@ -73,3 +73,11 @@ I DTO dei gruppi generati implementano `org.legstar.cobol.model.Copybook`, inter
 
 Superato il precedente requisito di inizializzare gruppi e array prima di encode. Il mapper costruisce una copia per la serializzazione: gruppi null vengono espansi ricorsivamente, OCCURS fissi null assumono la dimensione dichiarata, OCCURS variabili null seguono il contatore (zero se il campo contatore è null). Dimensioni fuori range o incoerenti continuano a generare eccezione. Gli elementi null degli array ricevono default; il DTO originale resta invariato.
 In decodeInto solo le stringhe vuote o composte interamente da spazi diventano null, anche se precedentemente valorizzate. I numeri a zero restano zero. Si applica anche agli elementi degli array; i gruppi restano oggetti e i loro campi vengono decodificati normalmente. La gestione LegStar preesistente scarta low/high values dalle stringhe: anche una stringa risultante vuota da questi byte viene convertita a null.
+
+## REDEFINES elementari a larghezza fissa
+
+MainframeMapper supporta encode e decodeInto per alternative elementari con la stessa lunghezza in byte. In scrittura valorizzare una sola vista. In assenza di valori viene inizializzata la prima. In lettura viene scelta la prima vista, in ordine COBOL, che riproduce esattamente i byte ricevuti. Le alternative che contengono gruppi, array o campi di lunghezza diversa restano fuori da questo supporto.
+
+In scrittura sono ammessi anche rami di lunghezza diversa e gruppi con REDEFINES annidati. Il mapper prepara e valida il solo ramo selezionato. Il serializer inserisce low values prima del campo successivo; un ramo corto in fondo al record può produrre un buffer più corto. Il limite delle alternative elementari di pari larghezza continua ad applicarsi a decodeInto.
+
+In encode un array non null seleziona il ramo OCCURS anche quando è vuoto. La lunghezza deve rispettare i limiti e il contatore DEPENDING ON. Quando un gruppo si ripete, ogni occorrenza può selezionare un ramo diverso.
