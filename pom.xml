@@ -16,8 +16,8 @@
 		<maven.compiler.release>17</maven.compiler.release>
 		<timestamp>${maven.build.timestamp}</timestamp>
 		<maven.build.timestamp.format>yyyy-MM-dd HH:mm</maven.build.timestamp.format>
-		<jaxb.version>4.0.6</jaxb.version>
-		<jackson.version>2.21.1</jackson.version>
+
+
 		<jte.version>3.2.1</jte.version>
 	</properties>
 
@@ -83,12 +83,12 @@
 		<module>legstar-converter</module>
 		<module>legstar-generator</module>
 		<module>legstar-parser</module>
-		<module>legstar-jaxb-generator</module>
-		<module>legstar-jaxb-converter</module>
-		<module>legstar-jaxb-samples</module>
-		<module>legstar-json-generator</module>
-		<module>legstar-json-samples</module>
-		<module>legstar-json-converter</module>
+
+
+
+
+
+
 		<module>legstar-maven-plugin</module>
 	</modules>
 
@@ -127,43 +127,11 @@
 				<version>${project.version}</version>
 			</dependency>
 
-			<dependency>
-				<groupId>com.legsem.legstar</groupId>
-				<artifactId>legstar-jaxb-generator</artifactId>
-				<version>${project.version}</version>
-			</dependency>
 
-			<dependency>
-				<groupId>com.legsem.legstar</groupId>
-				<artifactId>legstar-jaxb-converter</artifactId>
-				<version>${project.version}</version>
-			</dependency>
 
-			<dependency>
-				<groupId>com.legsem.legstar</groupId>
-				<artifactId>legstar-jaxb-samples</artifactId>
-				<version>${project.version}</version>
-				<scope>test</scope>
-			</dependency>
 
-			<dependency>
-				<groupId>com.legsem.legstar</groupId>
-				<artifactId>legstar-json-generator</artifactId>
-				<version>${project.version}</version>
-			</dependency>
 
-			<dependency>
-				<groupId>com.legsem.legstar</groupId>
-				<artifactId>legstar-json-converter</artifactId>
-				<version>${project.version}</version>
-			</dependency>
 
-			<dependency>
-				<groupId>com.legsem.legstar</groupId>
-				<artifactId>legstar-json-samples</artifactId>
-				<version>${project.version}</version>
-				<scope>test</scope>
-			</dependency>
 
 			<dependency>
 				<groupId>com.legsem.legstar</groupId>
@@ -178,19 +146,7 @@
 				<version>${jte.version}</version>
 			</dependency>
 
-			<dependency>
-				<groupId>org.glassfish.jaxb</groupId>
-				<artifactId>jaxb-runtime</artifactId>
-				<version>${jaxb.version}</version>
-			</dependency>
 
-			<dependency>
-				<groupId>com.fasterxml.jackson</groupId>
-				<artifactId>jackson-bom</artifactId>
-				<version>${jackson.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
 
 			<!-- Tests -->
 			<dependency>
